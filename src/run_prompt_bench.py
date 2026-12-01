@@ -23,7 +23,8 @@ from stats import discordant, holm, mcnemar_exact, paired_bootstrap_ci, wilson_c
 class BatchLLM:
     """Batched generation from a Hugging Face chat model (left padding); greedy unless asked to sample."""
 
-    def __init__(self, name: str, device: str | None = None):
+    def __init__(self, name: str, device: str | None = None, four_bit: bool = False):
+        """four_bit: load the weights in 4-bit NF4 (bitsandbytes, GPU only), so a 7B model fits on a T4 (Week 9)."""
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         self.torch, self.name = torch, name
@@ -32,7 +33,12 @@ class BatchLLM:
         self.tok = AutoTokenizer.from_pretrained(name, padding_side="left")
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
-        self.model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=dtype).to(self.device).eval()
+        if four_bit:
+            from transformers import BitsAndBytesConfig
+            q = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype)
+            self.model = AutoModelForCausalLM.from_pretrained(name, quantization_config=q, device_map={"": 0}).eval()
+        else:
+            self.model = AutoModelForCausalLM.from_pretrained(name, torch_dtype=dtype).to(self.device).eval()
 
     def generate(self, conversations: list[list[dict]], max_new_tokens: int,
                  tools: list[dict] | None = None, **sampling) -> list[tuple[str, int, int]]:
