@@ -12,6 +12,7 @@
 | [`week6/`](week6/) | One file per model: 200 shopping problems × 2 routes (direct, MCP), with full transcripts; `dev/` (12-problem setup check) |
 | [`week7/`](week7/) | One file per model: 200 questions × 9 retrieval conditions, with outputs and retrieved chunk ids; `retrieval.json` (retrieval-only sweep); `dev/` (24-question gate) |
 | [`week8/`](week8/) | One file per model: 45 cases × 6 runs with every output and check; `judge.jsonl`; `scorecard.json` (regression baseline) |
+| [`week9/`](week9/) | One file per model: 72 tasks × 3 architectures (react, plan, tot) with every message, tool call, plan, candidate plan and vote; `dev/` (12-task gate) |
 
 ## Agent run format (JSONL, one episode per line)
 
@@ -24,3 +25,7 @@
 ## Prompt run format (`week5/*.jsonl`)
 
 `id` (`strategy|problem`), `model`, `strategy`, `library_version`, `pid`, `gold`, `output`, `pred_strict`, `pred_lenient`, `format_ok`, `correct`, `correct_lenient`, `tokens_in`, `tokens_out`, `seconds`.
+
+## Agent architecture run format (`week9/*.jsonl`)
+
+`id` (`arch|task`), `model`, `arch`, `tid`, `split`, `template`, `question`, `gold`, `pred`, `correct`, `status`, `checks` (process checks), `min_calls`, `turns`, `repairs`, `malformed`, `n_tool_calls`, `tool_errors`, `tool_calls` (turn, name, arguments, error, result), `plan`, `plan_coverage`, `candidates`, `candidate_coverage`, `vote`, `vote_raw`, `tokens_in`, `tokens_out`, `seconds`, `messages`, `tasks_version`, `agent_version`.
