@@ -2,7 +2,7 @@
 
 Notebooks, code, raw results and notes from a 48-week applied AI engineering fellowship. Everything runs on a laptop or a free cloud GPU.
 
-**Status:** Weeks 1 to 8 done. Weeks 9 and 10: code, plans and predictions committed; Colab runs pending. Week 4's pre-registered test run is pending.
+**Status:** Weeks 1 to 9 done. Week 10: code, plan and predictions committed; Colab run pending. Week 4's pre-registered test run is pending.
 
 ![Week 3 accuracy by model size](results/figures/week3_accuracy_by_size.png)
 
@@ -18,7 +18,7 @@ Notebooks, code, raw results and notes from a 48-week applied AI engineering fel
 | 6 | Tool calling and MCP | Repairing malformed replies adds 9 points at 3B; MCP is level before repair and 6 points behind after (inconclusive); most failures are calls made before the prices are known | [notes](notes/week_6/README.md) |
 | 7 | Retrieval-augmented generation | Retrieval lifts invented-fact questions from 0 to 3% to 98%; within 2.5 points of a perfect retriever; with documents the models say "unknown" instead of guessing; swapping the index updates the answers | [notes](notes/week_7/README.md) |
 | 8 | Evaluation mindset | 45 cases (15 per system for Weeks 5 to 7), 6 runs each: prompts and RAG pass 12 to 14 of 15, the tool agent 0 to 1, failing on process even when its total is right. A 3B judge agrees with the checks (κ 0.77 to 0.91) but fails correct refusals | [notes](notes/week_8/README.md) |
-| 9 | Agent architectures | Run pending: a four-tool task needing five or more dependent calls; acting straight away vs planning first vs choosing among sampled plans (Tree of Thoughts) | [notes](notes/week_9/README.md) |
+| 9 | Agent architectures | On a four-tool task, planning first did not help: at 7B, acting straight away solved 42 of 72, planning first 37, three sampled plans and a vote (Tree of Thoughts) 41; the 3B model sat at the floor (1 to 6). The traces show empty plans, a calculator without `min`, and planned runs repeating a failed call | [notes](notes/week_9/README.md) |
 | 10 | Context and memory | Run pending: 8 orders then questions about them, under a 768-token history budget; full history vs window vs running summary vs memory tools (MemGPT) | [notes](notes/week_10/README.md) |
 
 ## Layout

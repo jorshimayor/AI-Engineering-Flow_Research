@@ -585,12 +585,105 @@ def week8_checks() -> None:
     save(fig, "week8_checks.png")
 
 
+W9_ARCHS = [("react", "ReAct", GREY), ("plan", "Plan first", BLUE), ("tot", "3 plans + vote (ToT)", AQUA)]
+W9_MODELS = ["Qwen2.5-3B-Instruct", "Qwen2.5-7B-Instruct"]
+W9_PREDICTED = {("Qwen2.5-3B-Instruct", "react"): 18, ("Qwen2.5-3B-Instruct", "plan"): 24, ("Qwen2.5-3B-Instruct", "tot"): 26,
+                ("Qwen2.5-7B-Instruct", "react"): 36, ("Qwen2.5-7B-Instruct", "plan"): 42, ("Qwen2.5-7B-Instruct", "tot"): 43}
+W9_OUTCOMES = [("correct", "Correct", AQUA), ("facts", "Every fact fetched, wrong answer", ORANGE),
+               ("early", "Answered before fetching every price or stock level", BLUE),
+               ("none", "No answer (repairs or turns ran out)", GREY)]
+
+
+def week9_runs() -> dict[str, list[dict]]:
+    return {m: jsonl(RES / "week9" / f"{m}.jsonl") for m in W9_MODELS if (RES / "week9" / f"{m}.jsonl").exists()}
+
+
+def week9_outcome(r: dict) -> str:
+    if r["correct"]:
+        return "correct"
+    if r["status"] != "final":
+        return "none"
+    if not (r["checks"]["all_prices"] and r["checks"]["all_stock"]):
+        return "early"
+    return "facts"
+
+
+def week9_success() -> None:
+    data = week9_runs()
+    if not data:
+        print("skip week9_success: no results/week9 yet"); return
+    fig, ax = plt.subplots(figsize=(8, 4))
+    w = 0.27
+    for j, (arch, label, col) in enumerate(W9_ARCHS):
+        for i, m in enumerate(data):
+            rs = [r for r in data[m] if r["arch"] == arch]
+            k, n = sum(r["correct"] for r in rs), len(rs)
+            lo, hi = wilson_ci(k, n)
+            x = i + (j - 1) * w
+            ax.bar(x, k / n * 100, w, color=col, edgecolor=SURFACE, linewidth=2, label=label if i == 0 else None)
+            ax.errorbar(x, k / n * 100, yerr=[[k / n * 100 - lo * 100], [hi * 100 - k / n * 100]], color=INK2,
+                        capsize=3, linewidth=1)
+            ax.text(x + 0.02, hi * 100 + 2, f"{k}", ha="center", fontsize=8.5)
+            p = W9_PREDICTED[(m, arch)] / n * 100
+            ax.plot([x - w / 2.3, x + w / 2.3], [p, p], color=ORANGE, linewidth=2.5,
+                    label="My prediction" if i == 0 and j == 0 else None)
+    ax.set_xticks(range(len(data))); ax.set_xticklabels([m.split("-")[1] + (" (4-bit)" if "7B" in m else "") for m in data])
+    ax.set_ylim(0, 80); ax.set_ylabel("Tasks solved, % of 72 (95% CI)"); ax.grid(axis="x", visible=False)
+    ax.legend(fontsize=8.5, loc="upper left", ncol=2)
+    ax.set_title("Week 9: planning first did not help at either size")
+    save(fig, "week9_success.png")
+
+
+def week9_outcomes() -> None:
+    data = week9_runs()
+    if not data:
+        print("skip week9_outcomes: no results/week9 yet"); return
+    rows = [(m, a, lab) for m in data for a, lab, _ in W9_ARCHS]
+    fig, ax = plt.subplots(figsize=(8.5, 3.6))
+    left = np.zeros(len(rows))
+    for key, label, col in W9_OUTCOMES:
+        vals = np.array([sum(week9_outcome(r) == key for r in data[m] if r["arch"] == a) for m, a, _ in rows], float)
+        ax.barh(range(len(rows)), vals, left=left, color=col, edgecolor=SURFACE, linewidth=1.5, label=label)
+        for y, (l, v) in enumerate(zip(left, vals)):
+            if v >= 4:
+                ax.text(l + v / 2, y, f"{v:.0f}", ha="center", va="center", fontsize=8, color=SURFACE)
+        left += vals
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([f"{m.split('-')[1]}  {lab}" for m, _, lab in rows], fontsize=8.5)
+    ax.invert_yaxis(); ax.set_xlim(0, 72); ax.set_xlabel("Tasks, out of 72"); ax.grid(axis="y", visible=False)
+    ax.legend(fontsize=8, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2)
+    ax.set_title("Week 9: how each run ended", pad=38)
+    save(fig, "week9_outcomes.png")
+
+
+def week9_templates() -> None:
+    data = week9_runs()
+    if not data:
+        print("skip week9_templates: no results/week9 yet"); return
+    tpls = ["stock_cap", "cheapest", "substitute", "budget", "category_total", "compare"]
+    rows = [(m, a, lab) for m in data for a, lab, _ in W9_ARCHS]
+    grid = np.array([[sum(r["correct"] for r in data[m] if r["arch"] == a and r["template"] == t) for t in tpls]
+                     for m, a, _ in rows], float)
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    ax.imshow(grid, cmap="Blues", vmin=0, vmax=12, aspect="auto")
+    for i in range(len(rows)):
+        for j in range(len(tpls)):
+            ax.text(j, i, f"{grid[i, j]:.0f}", ha="center", va="center", fontsize=9,
+                    color=SURFACE if grid[i, j] > 7 else INK)
+    ax.set_xticks(range(len(tpls))); ax.set_xticklabels([t.replace("_", " ") for t in tpls], fontsize=8.5)
+    ax.set_yticks(range(len(rows))); ax.set_yticklabels([f"{m.split('-')[1]}  {lab}" for m, _, lab in rows], fontsize=8.5)
+    ax.grid(False)
+    ax.set_title("Week 9: tasks solved per template, out of 12")
+    save(fig, "week9_templates.png")
+
+
 FIGURES = [week1_token_tax, week2_what_moves_accuracy, week3_accuracy_by_size, week3_cost_vs_accuracy,
            week4_claim_audit, week4_difficulty_calibration, week4_react_minus_act, week4_power,
            week5_strategy_accuracy, week5_cost_vs_accuracy,
            week6_success_by_route, week6_malformed_types,
            week7_accuracy_by_condition, week7_topk, week7_retrieval_sweep, week7_failures,
-           week8_scorecard, week8_predicted_vs_actual, week8_checks]
+           week8_scorecard, week8_predicted_vs_actual, week8_checks,
+           week9_success, week9_outcomes, week9_templates]
 
 if __name__ == "__main__":
     for f in FIGURES:

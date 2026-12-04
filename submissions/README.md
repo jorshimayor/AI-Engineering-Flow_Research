@@ -18,6 +18,7 @@ PR descriptions for the fellowship repo, ready to paste: [`pr/`](pr/).
 | [6](week6/) | Two-tool pipeline with validation and repair; same tools behind MCP | Notebook, `src/` (tools, loop, MCP server, runner), tests, 2 result files, README, figures | Not opened |
 | [7](week7/) | Minimal RAG pipeline over a small document set | Notebook (executed), `src/` (corpus, pipeline, runner), tests, 2 result files, retrieval sweep, README, figures | Not opened |
 | [8](week8/) | Eval set of 10 to 15 cases per system for the Week 5 to 7 systems, scored | Notebook (executed), `src/` (cases, runner and checks, the systems under test), tests, results, scorecard, README, figures | Not opened |
+| [9](week9/) | Multi-step, multi-tool agent on a harder task; three architectures compared | Notebook (executed), `src/` (task and tools, three architectures, runner and checks), tests, results, README, figures | Not opened |
 
 ## Self-review
 
@@ -100,3 +101,13 @@ PR descriptions for the fellowship repo, ready to paste: [`pr/`](pr/).
 | Scored | Yes | Checks per behaviour, 6 runs per case, both models; scorecard saved as a regression baseline |
 | Beyond Level 1 | Yes | 3B model as judge, compared with the checks (κ 0.77 to 0.91); predictions on record before the run |
 | Gap | | The injection case never retrieved its notice and the comparison failed at retrieval, so both tested less than intended; one judge with a one-line rubric |
+
+### Week 9
+
+| Check | Met? | Evidence or gap |
+|---|---|---|
+| Week 3 loop extended to multiple steps and tools | Yes | Four tools, five or more dependent calls per task, Week 6's parser and repair loop |
+| Harder task | Yes | 72 tasks over six templates; the 3B model dropped from 31.5% (Week 6) to 1% |
+| Architectures compared | Yes | `react`, `plan` and a Tree of Thoughts vote over 3 sampled plans; hypotheses, power and predictions on record before the run |
+| Gap | | The plan step had tool schemas in view, so most plans were tool calls rather than prose; 72 tasks detect only large differences |
+

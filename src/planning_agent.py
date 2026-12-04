@@ -265,6 +265,27 @@ def load(paths: list[Path]) -> dict[str, dict[str, dict[int, dict]]]:
 COMPARISONS = [("plan", "react"), ("tot", "plan")]   # H1, H2
 
 
+def plan_is_empty(plan: str | None) -> bool:
+    """A plan with fewer than 3 words left once its tool calls are removed (e.g. "1. 2. 3.")."""
+    return plan is not None and len(re.findall(r"[A-Za-z]{2,}", plan)) < 3
+
+
+def vote_summary(tot: list[dict]) -> dict:
+    """How the vote chose. chose_best_coverage counts ties (all-empty candidates tie at 0), so the
+    figure the plan asked for is chose_best_when_differ: only tasks whose candidates' coverage differs."""
+    pick = [r["vote"] if r["vote"] is not None else 0 for r in tot]
+    best = [r["candidate_coverage"][i] >= max(r["candidate_coverage"]) for r, i in zip(tot, pick)]
+    differ = [len(set(r["candidate_coverage"])) > 1 for r in tot]
+    return dict(n=len(tot), unparsed=sum(r["vote"] is None for r in tot), chose_best_coverage=np.mean(best),
+                n_coverage_differs=sum(differ),
+                chose_best_when_differ=np.mean([b for b, d in zip(best, differ) if d]) if any(differ) else None,
+                chance_when_differ=np.mean([r["candidate_coverage"].count(max(r["candidate_coverage"])) / len(r["candidate_coverage"])
+                                            for r, d in zip(tot, differ) if d]) if any(differ) else None,
+                candidates_differ=np.mean([len(set(r["candidates"])) > 1 for r in tot]),
+                empty_candidates=np.mean([plan_is_empty(c) for r in tot for c in r["candidates"]]),
+                vote_counts=dict(Counter(r["vote"] for r in tot)))
+
+
 def summary(paths: list[Path], verbose: bool = True) -> dict:
     by = load(paths)
     rows, tests, process, templates = [], [], [], []
@@ -284,7 +305,8 @@ def summary(paths: list[Path], verbose: bool = True) -> dict:
             ck = [r["checks"] for r in recs]
             process.append(dict(model=model, arch=arch, **{c: np.mean([x[c] for x in ck]) for c in ck[0]},
                                 malformed_runs=np.mean([bool(r["malformed"]) for r in recs]),
-                                plan_coverage=np.mean([r["plan_coverage"] for r in recs]) if recs[0]["plan"] else None))
+                                plan_coverage=np.mean([r["plan_coverage"] for r in recs]) if recs[0]["plan"] else None,
+                                empty_plans=np.mean([plan_is_empty(r["plan"]) for r in recs]) if recs[0]["plan"] else None))
             for tpl, grp in sorted(Counter(r["template"] for r in recs).items()):
                 templates.append(dict(model=model, arch=arch, template=tpl,
                                       success=np.mean([r["correct"] for r in recs if r["template"] == tpl])))
@@ -304,11 +326,8 @@ def summary(paths: list[Path], verbose: bool = True) -> dict:
     tot = [r for m in by.values() for r in m.get("tot", {}).values()]
     vote = None
     if tot:
-        chose_best = [r["candidate_coverage"][r["vote"] if r["vote"] is not None else 0] >= max(r["candidate_coverage"])
-                      for r in tot]
-        vote = dict(n=len(tot), unparsed=sum(r["vote"] is None for r in tot), chose_best_coverage=np.mean(chose_best),
-                    candidates_differ=np.mean([len(set(r["candidates"])) > 1 for r in tot]),
-                    vote_counts=dict(Counter(r["vote"] for r in tot)))
+        vote = vote_summary(tot)
+        vote["by_model"] = {model: vote_summary(list(archs["tot"].values())) for model, archs in by.items() if "tot" in archs}
     out = dict(rows=rows, tests=tests, process=process, templates=templates, vote=vote)
     if verbose:
         import pandas as pd
