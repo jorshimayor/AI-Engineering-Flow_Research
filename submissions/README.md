@@ -19,6 +19,7 @@ PR descriptions for the fellowship repo, ready to paste: [`pr/`](pr/).
 | [7](week7/) | Minimal RAG pipeline over a small document set | Notebook (executed), `src/` (corpus, pipeline, runner), tests, 2 result files, retrieval sweep, README, figures | Not opened |
 | [8](week8/) | Eval set of 10 to 15 cases per system for the Week 5 to 7 systems, scored | Notebook (executed), `src/` (cases, runner and checks, the systems under test), tests, results, scorecard, README, figures | Not opened |
 | [9](week9/) | Multi-step, multi-tool agent on a harder task; three architectures compared | Notebook (executed), `src/` (task and tools, three architectures, runner and checks), tests, results, README, figures | Not opened |
+| [10](week10/) | Memory and context management on a longer task; four strategies compared | Notebook (executed), `src/` (sessions, context strategies, memory tools, runner), tests, results, README, figures | Not opened |
 
 ## Self-review
 
@@ -110,4 +111,13 @@ PR descriptions for the fellowship repo, ready to paste: [`pr/`](pr/).
 | Harder task | Yes | 72 tasks over six templates; the 3B model dropped from 31.5% (Week 6) to 1% |
 | Architectures compared | Yes | `react`, `plan` and a Tree of Thoughts vote over 3 sampled plans; hypotheses, power and predictions on record before the run |
 | Gap | | The plan step had tool schemas in view, so most plans were tool calls rather than prose; 72 tasks detect only large differences |
+
+### Week 10
+
+| Check | Met? | Evidence or gap |
+|---|---|---|
+| Memory and context management added | Yes | A token-budgeted context builder, a running summary and archival memory tools (MemGPT's recursive summary and archival storage) |
+| Longer task | Yes | 8 orders then 3 recalls per session, about 3,000 tokens against a 768-token budget |
+| Measured | Yes | Recall consistency vs a plain window; both hypotheses supported at 7B, not established at 3B; predictions on record before the run |
+| Gap | | Memory tools depend on the agent choosing to save; 20 sessions per strategy; no editable working context or interrupts |
 

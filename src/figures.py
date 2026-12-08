@@ -677,13 +677,78 @@ def week9_templates() -> None:
     save(fig, "week9_templates.png")
 
 
+W10_STRATS = [("full", "Full history", GREY), ("window", "Window (768 tokens)", ORANGE),
+              ("summary", "Window + running summary", BLUE), ("memory", "Window + memory tools", AQUA)]
+W10_PREDICTED = {("Qwen2.5-3B-Instruct", "full"): 70, ("Qwen2.5-3B-Instruct", "window"): 25,
+                 ("Qwen2.5-3B-Instruct", "summary"): 45, ("Qwen2.5-3B-Instruct", "memory"): 35,
+                 ("Qwen2.5-7B-Instruct", "full"): 85, ("Qwen2.5-7B-Instruct", "window"): 30,
+                 ("Qwen2.5-7B-Instruct", "summary"): 60, ("Qwen2.5-7B-Instruct", "memory"): 65}
+
+
+def week10_runs() -> dict[str, list[dict]]:
+    return {m: jsonl(RES / "week10" / f"{m}.jsonl") for m in W9_MODELS if (RES / "week10" / f"{m}.jsonl").exists()}
+
+
+def week10_recall() -> None:
+    data = week10_runs()
+    if not data:
+        print("skip week10_recall: no results/week10 yet"); return
+    fig, ax = plt.subplots(figsize=(8.5, 4))
+    w = 0.2
+    for j, (st, label, col) in enumerate(W10_STRATS):
+        for i, m in enumerate(data):
+            cons = [x["consistent"] for r in data[m] if r["strategy"] == st for x in r["recalls"] if x["consistent"] is not None]
+            k, n = sum(cons), len(cons)
+            lo, hi = wilson_ci(k, n)
+            x = i + (j - 1.5) * w
+            ax.bar(x, k / n * 100, w, color=col, edgecolor=SURFACE, linewidth=2, label=label if i == 0 else None)
+            ax.errorbar(x, k / n * 100, yerr=[[k / n * 100 - lo * 100], [hi * 100 - k / n * 100]], color=INK2,
+                        capsize=3, linewidth=1)
+            ax.text(x, hi * 100 + 2, f"{k / n:.0%}", ha="center", fontsize=8)
+            p = W10_PREDICTED[(m, st)]
+            ax.plot([x - w / 2.3, x + w / 2.3], [p, p], color=INK, linewidth=2.2,
+                    label="My prediction" if i == 0 and j == 0 else None)
+    ax.set_xticks(range(len(data))); ax.set_xticklabels([m.split("-")[1] + (" (4-bit)" if "7B" in m else "") for m in data])
+    ax.set_ylim(0, 105); ax.set_ylabel("Recalls matching the agent's own earlier answers, %")
+    ax.grid(axis="x", visible=False)
+    ax.legend(fontsize=8, loc="upper left", ncol=2)
+    ax.set_title("Week 10: what the agent remembers under a 768-token history")
+    save(fig, "week10_recall.png")
+
+
+def week10_saves() -> None:
+    import re
+    data = week10_runs()
+    if not data:
+        print("skip week10_saves: no results/week10 yet"); return
+    fig, axes = plt.subplots(1, len(data), figsize=(9, 3.6), sharey=True)
+    for ax, m in zip(np.atleast_1d(axes), data):
+        rs = sorted([r for r in data[m] if r["strategy"] == "memory"],
+                    key=lambda r: -len({k for n in r["notes"] for k in re.findall(r"order\s*#?\s*(\d)", n.lower())}))
+        for y, r in enumerate(rs):
+            saved = {int(k) for n in r["notes"] for k in re.findall(r"order\s*#?\s*(\d)", n.lower())}
+            for k in range(1, 9):
+                ax.add_patch(plt.Rectangle((k - 0.45, y - 0.4), 0.9, 0.8, color=AQUA if k in saved else GRID))
+            cons = [x["consistent"] for x in r["recalls"] if x["consistent"] is not None]
+            ax.text(9.0, y, f"{sum(cons)}/{len(cons)}", va="center", fontsize=7.5, color=INK2)
+        ax.set_xlim(0.4, 9.8); ax.set_ylim(len(rs) - 0.4, -0.6)
+        ax.set_xticks(range(1, 9)); ax.set_xlabel("Order"); ax.grid(False)
+        ax.set_title(m.split("-")[1] + (" (4-bit)" if "7B" in m else ""), fontsize=10)
+        ax.set_yticks([])
+    np.atleast_1d(axes)[0].set_ylabel("Session (sorted by notes saved)")
+    fig.suptitle("Week 10: orders saved to memory (green), and recalls consistent per session", x=0.02, ha="left",
+                 fontweight="bold", fontsize=12)
+    save(fig, "week10_saves.png")
+
+
 FIGURES = [week1_token_tax, week2_what_moves_accuracy, week3_accuracy_by_size, week3_cost_vs_accuracy,
            week4_claim_audit, week4_difficulty_calibration, week4_react_minus_act, week4_power,
            week5_strategy_accuracy, week5_cost_vs_accuracy,
            week6_success_by_route, week6_malformed_types,
            week7_accuracy_by_condition, week7_topk, week7_retrieval_sweep, week7_failures,
            week8_scorecard, week8_predicted_vs_actual, week8_checks,
-           week9_success, week9_outcomes, week9_templates]
+           week9_success, week9_outcomes, week9_templates,
+           week10_recall, week10_saves]
 
 if __name__ == "__main__":
     for f in FIGURES:
