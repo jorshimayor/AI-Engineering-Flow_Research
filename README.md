@@ -2,7 +2,7 @@
 
 Notebooks, code, raw results and notes from a 48-week applied AI engineering fellowship. Everything runs on a laptop or a free cloud GPU.
 
-**Status:** Weeks 1 to 10 done. Week 4's pre-registered test run is pending.
+**Status:** Weeks 1 to 10 done. Week 11: code, cases, plan and predictions committed; Colab run pending. Week 4's pre-registered test run is pending.
 
 ![Week 3 accuracy by model size](results/figures/week3_accuracy_by_size.png)
 
@@ -20,6 +20,7 @@ Notebooks, code, raw results and notes from a 48-week applied AI engineering fel
 | 8 | Evaluation mindset | 45 cases (15 per system for Weeks 5 to 7), 6 runs each: prompts and RAG pass 12 to 14 of 15, the tool agent 0 to 1, failing on process even when its total is right. A 3B judge agrees with the checks (κ 0.77 to 0.91) but fails correct refusals | [notes](notes/week_8/README.md) |
 | 9 | Agent architectures | On a four-tool task, planning first did not help: at 7B, acting straight away solved 42 of 72, planning first 37, three sampled plans and a vote (Tree of Thoughts) 41; the 3B model sat at the floor (1 to 6). The traces show empty plans, a calculator without `min`, and planned runs repeating a failed call | [notes](notes/week_9/README.md) |
 | 10 | Context and memory | Under a 768-token history, a plain window recalls almost nothing (3 to 8%). At 7B a running summary (47%) and memory tools (35%) both beat it, short of full history (70%); memory tools work all or nothing, decided by whether the agent saves its first order | [notes](notes/week_10/README.md) |
+| 11 | Agent evaluation | Run pending: the Week 9 to 10 agent on 15 cases (typical, known failures, edge), 5 runs each, as it stands and with four fixes from the earlier failure reports; failure detectors on every trace | [notes](notes/week_11/README.md) |
 
 ## Layout
 
@@ -28,7 +29,7 @@ Notebooks, code, raw results and notes from a 48-week applied AI engineering fel
 | [`notes/`](notes/README.md) | Weekly write-ups, reading lists, article plans |
 | [`jupyter/`](jupyter/README.md) | Notebooks (local and Colab) |
 | [`src/`](src/README.md) | Code the notebooks import, plus CLIs |
-| [`tests/`](tests/) | Checks that need no model (`uv run python tests/test_week6.py`, `tests/test_week7.py` to `tests/test_week10.py`) |
+| [`tests/`](tests/) | Checks that need no model (`uv run python tests/test_week6.py`, `tests/test_week7.py` to `tests/test_week11.py`) |
 | [`results/`](results/README.md) | Raw results and figures, one folder per week |
 | [`submissions/`](submissions/README.md) | What I submit to the fellowship each week, with a self-review |
 

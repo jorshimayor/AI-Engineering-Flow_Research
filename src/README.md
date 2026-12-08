@@ -11,7 +11,7 @@
 | [`protocol_analysis.py`](protocol_analysis.py) | 4 | Pre-registered analysis for the test run |
 | [`gsm8k.py`](gsm8k.py) | 5 | GSM8K download, fixed 400-problem test sample, train-split dev set |
 | [`prompts.py`](prompts.py) | 5 | Prompt library: 5 strategies, worked examples, strict and lenient parsers |
-| [`run_prompt_bench.py`](run_prompt_bench.py) | 5, 9 | Batched, resumable GSM8K runner and paired summaries, CLI; `BatchLLM` (4-bit loading added in Week 9) |
+| [`run_prompt_bench.py`](run_prompt_bench.py) | 5, 9, 11 | Batched, resumable GSM8K runner and paired summaries, CLI; `BatchLLM` (4-bit loading added in Week 9, tools per conversation in Week 11) |
 | [`tool_tasks.py`](tool_tasks.py) | 6 | Shopping problems that need both tools; random price catalogue; dev and test items |
 | [`tools.py`](tools.py) | 6 | The two tools, hand-written schemas, reply parser with four malformed types |
 | [`tool_agent.py`](tool_agent.py) | 6 | Batched tool-calling loop with validation and repair; MCP client |
@@ -25,6 +25,7 @@
 | [`agent_tasks.py`](agent_tasks.py) | 9 | Four-tool shopping task: catalogue with categories and stock, search, six templates with exact gold answers |
 | [`planning_agent.py`](planning_agent.py) | 9 | Three architectures (react, plan, tot), process checks, resumable runner and H1/H2 analysis, CLI |
 | [`memory_agent.py`](memory_agent.py) | 10 | Multi-order sessions, four context strategies (full, window, summary, memory tools), runner and analysis, CLI |
+| [`agent_eval.py`](agent_eval.py) | 11 | 15-case evaluation of the Week 9 to 10 agent under two scaffolds (as is, and with four fixes), 5 runs per case, failure detectors, runner and analysis, CLI |
 | [`notes_view.py`](notes_view.py) | all | Renders a week's results section from its notes inside a notebook, figures included |
 | [`figures.py`](figures.py) | all | Rebuilds `results/figures/` from saved results |
 
@@ -41,6 +42,7 @@ uv run python src/run_rag_bench.py --model Qwen/Qwen2.5-1.5B-Instruct         # 
 uv run python src/run_evals.py --model Qwen/Qwen2.5-1.5B-Instruct              # Week 8 eval set, all three systems (GPU)
 uv run python src/planning_agent.py --model Qwen/Qwen2.5-3B-Instruct         # Week 9 agent architectures (GPU)
 uv run python src/memory_agent.py --model Qwen/Qwen2.5-3B-Instruct           # Week 10 context strategies (GPU)
+uv run python src/agent_eval.py --model Qwen/Qwen2.5-7B-Instruct --four-bit      # Week 11 agent evaluation (GPU)
 uv run python src/figures.py                                                     # rebuild figures
 ```
 
