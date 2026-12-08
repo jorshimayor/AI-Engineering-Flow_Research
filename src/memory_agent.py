@@ -51,6 +51,7 @@ BUDGET = 768                    # history tokens kept by window, summary and mem
 N_SESSIONS, N_ORDERS = 20, 8
 MAX_TURNS, MAX_REPAIRS, MAX_NEW, SUMMARY_NEW = 8, 3, 256, 160
 RECALLS = ["order_total", "most_expensive", "all_total"]
+REPAIR_PREFIX = "Your last reply could not be used"   # tools.repair_message
 
 SYSTEM = ("You are a shopping assistant serving one customer who places several orders in a row. You do not know any "
           "prices: use the tools. Use calculate for every arithmetic step, and call a tool only when you already have "
@@ -162,9 +163,13 @@ def make_counter(llm):
 
 
 def split_history(s: dict, count) -> tuple[list[list[int]], list[list[int]]]:
-    """(dropped units, kept units) under the budget. The current request onward is always kept."""
+    """(dropped units, kept units) under the budget. The current request onward is always kept.
+    Week 11 sets s["keep_request"], so a repair message never counts as the current request."""
     us = units(s["history"])
-    last_user = max(j for j, u in enumerate(us) if s["history"][u[0]]["role"] == "user")
+
+    def request(m):
+        return m["role"] == "user" and not (s.get("keep_request") and m["content"].startswith(REPAIR_PREFIX))
+    last_user = max(j for j, u in enumerate(us) if request(s["history"][u[0]]))
     keep_from, used = last_user, sum(count(s["history"][i]) for u in us[last_user:] for i in u)
     for j in range(last_user - 1, -1, -1):
         cost = sum(count(s["history"][i]) for i in us[j])

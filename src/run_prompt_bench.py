@@ -42,8 +42,11 @@ class BatchLLM:
 
     def generate(self, conversations: list[list[dict]], max_new_tokens: int,
                  tools: list[dict] | None = None, **sampling) -> list[tuple[str, int, int]]:
-        """Greedy by default; pass do_sample=True, temperature=..., top_p=... to sample (Week 8)."""
-        texts = [self.tok.apply_chat_template(c, tools=tools, tokenize=False, add_generation_prompt=True) for c in conversations]
+        """Greedy by default; pass do_sample=True, temperature=..., top_p=... to sample (Week 8).
+        tools is one list of schemas for every conversation, or one list per conversation (Week 11)."""
+        per_conv = bool(tools) and isinstance(tools[0], list)
+        texts = [self.tok.apply_chat_template(c, tools=tools[i] if per_conv else tools, tokenize=False,
+                                              add_generation_prompt=True) for i, c in enumerate(conversations)]
         enc = self.tok(texts, return_tensors="pt", padding=True).to(self.device)
         with self.torch.no_grad():
             out = self.model.generate(**enc, max_new_tokens=max_new_tokens, pad_token_id=self.tok.pad_token_id,

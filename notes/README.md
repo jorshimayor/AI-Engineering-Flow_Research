@@ -14,6 +14,7 @@ One folder per week: `README.md` (what I did and found), `resources.md` (reading
 | 8 | Evaluation mindset | Your AI Product Needs Evals | [README](week_8/README.md) | [resources](week_8/resources.md) | [plans](week_8/articles/README.md) |
 | 9 | Agent architecture patterns | Tree of Thoughts | [README](week_9/README.md) | [resources](week_9/resources.md) | [plans](week_9/articles/README.md) |
 | 10 | Context and memory management | MemGPT | [README](week_10/README.md) | [resources](week_10/resources.md) | [plans](week_10/articles/README.md) |
+| 11 | Agent evaluation and failure analysis | Holistic Agent Leaderboard | [README](week_11/README.md) | [resources](week_11/resources.md) | after the run |
 
 [`phase_1_log.md`](phase_1_log.md): every paper claim from Weeks 1 to 4 and whether it reproduced (12 yes, 1 not established, 2 no).
 
