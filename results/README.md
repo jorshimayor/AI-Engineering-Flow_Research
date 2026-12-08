@@ -13,6 +13,7 @@
 | [`week7/`](week7/) | One file per model: 200 questions × 9 retrieval conditions, with outputs and retrieved chunk ids; `retrieval.json` (retrieval-only sweep); `dev/` (24-question gate) |
 | [`week8/`](week8/) | One file per model: 45 cases × 6 runs with every output and check; `judge.jsonl`; `scorecard.json` (regression baseline) |
 | [`week9/`](week9/) | One file per model: 72 tasks × 3 architectures (react, plan, tot) with every message, tool call, plan, candidate plan and vote; `dev/` (12-task gate) |
+| [`week10/`](week10/) | One file per model: 20 sessions × 4 context strategies with every message, order, recall, summary and note |
 
 ## Agent run format (JSONL, one episode per line)
 
@@ -29,3 +30,7 @@
 ## Agent architecture run format (`week9/*.jsonl`)
 
 `id` (`arch|task`), `model`, `arch`, `tid`, `split`, `template`, `question`, `gold`, `pred`, `correct`, `status`, `checks` (process checks), `min_calls`, `turns`, `repairs`, `malformed`, `n_tool_calls`, `tool_errors`, `tool_calls` (turn, name, arguments, error, result), `plan`, `plan_coverage`, `candidates`, `candidate_coverage`, `vote`, `vote_raw`, `tokens_in`, `tokens_out`, `seconds`, `messages`, `tasks_version`, `agent_version`.
+
+## Memory session format (`week10/*.jsonl`)
+
+`id` (`strategy|session`), `model`, `strategy`, `sid`, `split`, `orders` (k, gold, pred, status, turns, repairs, correct), `recalls` (kind, k, gold, pred, status, correct, target, consistent), `tokens_in`, `tokens_out`, `peak_in`, `seconds`, `dropped_units`, `summaries`, `notes`, `saves`, `searches`, `malformed`, `tool_errors`, `history`, `memory_version`, `budget`.
