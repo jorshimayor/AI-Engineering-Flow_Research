@@ -26,6 +26,9 @@
 | [`planning_agent.py`](planning_agent.py) | 9 | Three architectures (react, plan, tot), process checks, resumable runner and H1/H2 analysis, CLI |
 | [`memory_agent.py`](memory_agent.py) | 10 | Multi-order sessions, four context strategies (full, window, summary, memory tools), runner and analysis, CLI |
 | [`agent_eval.py`](agent_eval.py) | 11 | 15-case evaluation of the Week 9 to 10 agent under two scaffolds (as is, and with four fixes), 5 runs per case, failure detectors, runner and analysis, CLI |
+| [`search_data.py`](search_data.py) | 12, 13 | SciFact and FiQA from BEIR (pinned downloads), nDCG, recall and MRR |
+| [`vector_search.py`](vector_search.py) | 12 | Fast BM25, four embedding models, a hand-written IVF index, Chroma, approximate search sweep, runner and H1/H2 analysis, CLI |
+| [`rerank.py`](rerank.py) | 13 | Rank fusion, cross-encoder and ColBERT (MaxSim) reranking, runner and before/after analysis, CLI |
 | [`notes_view.py`](notes_view.py) | all | Renders a week's results section from its notes inside a notebook, figures included |
 | [`figures.py`](figures.py) | all | Rebuilds `results/figures/` from saved results |
 
@@ -43,6 +46,8 @@ uv run python src/run_evals.py --model Qwen/Qwen2.5-1.5B-Instruct              #
 uv run python src/planning_agent.py --model Qwen/Qwen2.5-3B-Instruct         # Week 9 agent architectures (GPU)
 uv run python src/memory_agent.py --model Qwen/Qwen2.5-3B-Instruct           # Week 10 context strategies (GPU)
 uv run python src/agent_eval.py --model Qwen/Qwen2.5-7B-Instruct --four-bit      # Week 11 agent evaluation (GPU)
+uv run --with chromadb==1.5.9 --with pyarrow src/vector_search.py --run          # Week 12 embedding models and vector search (GPU)
+uv run --with pyarrow src/rerank.py --run                                        # Week 13 hybrid search and reranking (GPU)
 uv run python src/figures.py                                                     # rebuild figures
 ```
 
