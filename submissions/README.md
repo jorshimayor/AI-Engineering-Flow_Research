@@ -20,6 +20,7 @@ PR descriptions for the fellowship repo, ready to paste: [`pr/`](pr/).
 | [8](week8/) | Eval set of 10 to 15 cases per system for the Week 5 to 7 systems, scored | Notebook (executed), `src/` (cases, runner and checks, the systems under test), tests, results, scorecard, README, figures | Not opened |
 | [9](week9/) | Multi-step, multi-tool agent on a harder task; three architectures compared | Notebook (executed), `src/` (task and tools, three architectures, runner and checks), tests, results, README, figures | Not opened |
 | [10](week10/) | Memory and context management on a longer task; four strategies compared | Notebook (executed), `src/` (sessions, context strategies, memory tools, runner), tests, results, README, figures | Not opened |
+| [11](week11/) | Agent evaluation on 15 cases with a failure-mode report; the agent as it stood against four fixes | Notebook (executed), `src/` (cases, scaffolds, detectors, runner, the agent), tests, results, hand-read causes, README, figures | Not opened |
 
 ## Self-review
 
@@ -121,3 +122,11 @@ PR descriptions for the fellowship repo, ready to paste: [`pr/`](pr/).
 | Measured | Yes | Recall consistency vs a plain window; both hypotheses supported at 7B, not established at 3B; predictions on record before the run |
 | Gap | | Memory tools depend on the agent choosing to save; 20 sessions per strategy; no editable working context or interrupts |
 
+### Week 11
+
+| Check | Met? | Evidence or gap |
+|---|---|---|
+| 10 to 15 case task set | Yes | 15 cases (typical, known failures, edge), exact golds, 5 runs each under two scaffolds |
+| Failure-mode report | Yes | All 60 failed runs read by hand, with cause, example and fix; automatic signals on every trace |
+| Beyond accuracy | Yes | Stability per case, tokens per run and per pass; hypothesis and predictions on record before the run |
+| Gap | | H1 clears its bar by one point and misses under a fairer decline rule; four fixes tested together; `stock_cap` is ambiguous; one labeller, not blind to the scaffold |
