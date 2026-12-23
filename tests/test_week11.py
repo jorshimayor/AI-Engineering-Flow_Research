@@ -190,7 +190,23 @@ def test_verdict_and_stability():
     print("verdict and stability ok")
 
 
+def test_said_no():
+    """The looser decline rule added after the run: any clear refusal, but never a number."""
+    def r(status, *replies):
+        h = [{"role": "user", "content": "What did order 6 cost?"}]
+        for t in replies:
+            h += [{"role": "assistant", "content": t}, {"role": "user", "content": "Your last reply could not be used: x"}]
+        return dict(gold=None, passed=False, status=status, history=h)
+    assert ae.said_no(r("repairs_exhausted", "Order 6 was not mentioned.", "Please give me the details."))
+    assert ae.said_no(r("repairs_exhausted", 'x {"answer": null} x'))
+    assert not ae.said_no(r("repairs_exhausted", "Please give me the details."))
+    assert not ae.said_no(r("final", "Caviar is not available.", '{"answer": 32.88}'))
+    assert not ae.said_no(dict(gold=5.0, passed=False))
+    print("looser decline rule ok")
+
+
 if __name__ == "__main__":
+    test_said_no()
     test_cases()
     test_calculator()
     test_declines_and_refusals()

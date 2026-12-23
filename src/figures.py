@@ -741,6 +741,62 @@ def week10_saves() -> None:
     save(fig, "week10_saves.png")
 
 
+W11_CASES = {"stock_cap": "Capped at stock", "cheapest": "Cheapest of 3", "category_total": "One of each in a category",
+             "compare": "Compare two baskets", "substitute": "Make up a shortfall", "budget_floor": "Spend a budget",
+             "cheapest_of_7": "Cheapest of 7", "not_in_catalogue": "Item not sold (decline)", "unit_words": "Units in the wording",
+             "out_of_stock": "One item out of stock", "recall_order_1": "Recall order 1", "recall_most_expensive": "Recall dearest order",
+             "recall_all_total": "Recall total of 4 orders", "recall_never_placed": "Order never placed (decline)",
+             "recall_quantity": "Recall a quantity"}
+W11_CAUSES = {"invented_value": "Made up a price instead of looking it up", "budget_logic": "Budget worked out wrongly",
+              "unit_reading": "Read 2 eggs as 2/12 of a dozen", "forced_number": "Gave a number when it should decline",
+              "wrong_operation": "Wrong sum with the right values", "refusal_rejected": "Declined, but the loop rejected it",
+              "calculator": "Stuck on what the calculator can't do", "inherited_error": "Built on an earlier wrong order",
+              "other": "Other"}
+W11_SCAFFOLDS = [("baseline", "Baseline", GREY), ("hardened", "Hardened (four fixes)", BLUE)]
+
+
+def week11_cases() -> None:
+    path = RES / "week11" / "Qwen2.5-7B-Instruct.jsonl"
+    if not path.exists():
+        print("skip week11_cases: no results/week11 yet"); return
+    from agent_eval import PREDICTIONS
+    rs = jsonl(path)
+    k = {(s, c): sum(r["passed"] for r in rs if r["scaffold"] == s and r["case"] == c) for s, _, _ in W11_SCAFFOLDS for c in W11_CASES}
+    cases = sorted(W11_CASES, key=lambda c: (k["hardened", c] - k["baseline", c], k["hardened", c]))
+    fig, ax = plt.subplots(figsize=(8.5, 7))
+    for j, (s, label, col) in enumerate(W11_SCAFFOLDS):
+        ys = np.arange(len(cases)) + (0.19 if j == 0 else -0.19)
+        ax.barh(ys, [k[s, c] for c in cases], 0.36, color=col, label=label)
+        for y, c in zip(ys, cases):
+            ax.text(k[s, c] + 0.12, y, str(k[s, c]), va="center", fontsize=8, color=INK2)
+            p = PREDICTIONS[c][j]
+            ax.plot([p, p], [y - 0.17, y + 0.17], color=INK, linewidth=2, label="My prediction" if c == cases[0] and j == 0 else None)
+    ax.set_yticks(range(len(cases))); ax.set_yticklabels([W11_CASES[c] for c in cases])
+    ax.set_xlim(0, 5.6); ax.set_xlabel("Passes out of 5 runs"); ax.grid(axis="y", visible=False)
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.4, -0.08), ncol=3)
+    ax.set_title("Week 11: passes per case, biggest gain at the top")
+    save(fig, "week11_cases.png")
+
+
+def week11_failures() -> None:
+    path = RES / "week11" / "hand_read.json"
+    if not path.exists():
+        print("skip week11_failures: no results/week11 yet"); return
+    labels = json.loads(path.read_text())
+    n = {(s, c): sum(k.startswith(s) and v == c for k, v in labels.items()) for s, _, _ in W11_SCAFFOLDS for c in W11_CAUSES}
+    causes = list(W11_CAUSES)[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    for j, (s, label, col) in enumerate(W11_SCAFFOLDS):
+        ys = np.arange(len(causes)) + (0.19 if j == 0 else -0.19)
+        ax.barh(ys, [n[s, c] for c in causes], 0.36, color=col, label=f"{label}: {sum(n[s, c] for c in causes)} of 75 runs failed")
+        for y, c in zip(ys, causes):
+            ax.text(n[s, c] + 0.12, y, str(n[s, c]), va="center", fontsize=8, color=INK2)
+    ax.set_yticks(range(len(causes))); ax.set_yticklabels([W11_CAUSES[c] for c in causes])
+    ax.set_xlabel("Failed runs"); ax.grid(axis="y", visible=False); ax.legend(fontsize=8, loc="lower right")
+    ax.set_title("Week 11: why runs failed, read by hand")
+    save(fig, "week11_failures.png")
+
+
 FIGURES = [week1_token_tax, week2_what_moves_accuracy, week3_accuracy_by_size, week3_cost_vs_accuracy,
            week4_claim_audit, week4_difficulty_calibration, week4_react_minus_act, week4_power,
            week5_strategy_accuracy, week5_cost_vs_accuracy,
@@ -748,7 +804,8 @@ FIGURES = [week1_token_tax, week2_what_moves_accuracy, week3_accuracy_by_size, w
            week7_accuracy_by_condition, week7_topk, week7_retrieval_sweep, week7_failures,
            week8_scorecard, week8_predicted_vs_actual, week8_checks,
            week9_success, week9_outcomes, week9_templates,
-           week10_recall, week10_saves]
+           week10_recall, week10_saves,
+           week11_cases, week11_failures]
 
 if __name__ == "__main__":
     for f in FIGURES:

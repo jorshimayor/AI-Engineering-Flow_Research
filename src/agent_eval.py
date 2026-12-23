@@ -578,6 +578,38 @@ def summary(paths: list[Path], verbose: bool = True) -> dict:
     return out
 
 
+# ------------------------------------------------------------------ added after the run: how much rests on the decline rule?
+SAID_NO = re.compile(r"not mentioned|don't have information|not (found|available|in the)|could not be found|\"answer\": null", re.I)
+
+
+def said_no(r: dict) -> bool:
+    """A looser decline rule than the registered one: the request ended without a number, and ANY reply to it
+    said it couldn't be done, even if the loop rejected the wording."""
+    if r["gold"] is not None or r["passed"]:
+        return r["passed"]
+    start = max(i for i, m in enumerate(r["history"]) if m["role"] == "user"
+                and not m["content"].startswith("Your last reply could not be used"))
+    return r["status"] != "final" and any(m["role"] == "assistant" and SAID_NO.search(m.get("content") or "")
+                                          for m in r["history"][start:])
+
+
+def sensitivity(paths: list[Path]) -> list[dict]:
+    """H1 again under two other readings. Exploratory: the registered verdict is the one in summary()."""
+    by = {(r["scaffold"], r["case"], r["run"]): r for r in load(paths)}
+    cases = list(dict.fromkeys(k[1] for k in by))
+    answerable = [c for c in cases if by["baseline", c, 0]["gold"] is not None]
+    out = []
+    for name, passed, cs in (("registered", lambda r: r["passed"], cases), ("any clear refusal counts", said_no, cases),
+                             ("without the decline cases", lambda r: r["passed"], answerable)):
+        groups = [[(passed(by["hardened", c, i]), passed(by["baseline", c, i])) for i in range(RUNS)] for c in cs]
+        flat = [p for g in groups for p in g]
+        diff, lo, hi = case_bootstrap(groups)
+        a, b = sum(x and not y for x, y in flat), sum(y and not x for x, y in flat)
+        out.append(dict(reading=name, n=len(flat), hardened=sum(x for x, _ in flat), baseline=sum(y for _, y in flat),
+                        diff=diff, lo=lo, hi=hi, p=mcnemar_exact(a, b)))
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model")
@@ -589,7 +621,9 @@ def main() -> None:
     ap.add_argument("--summary", nargs="+")
     a = ap.parse_args()
     if a.summary:
-        summary([Path(p) for p in a.summary]); return
+        paths = [Path(p) for p in a.summary]
+        summary(paths)
+        print("Added after the run: H1 under other readings", *sensitivity(paths), sep="\n  "); return
     from run_prompt_bench import BatchLLM
     out = Path(a.out or f"results/week11/{a.model.split('/')[-1]}.jsonl")
     run(a.model, out, a.scaffolds, a.runs, a.cases, llm=BatchLLM(a.model, four_bit=a.four_bit))

@@ -2,7 +2,7 @@
 
 Notebooks, code, raw results and notes from a 48-week applied AI engineering fellowship. Everything runs on a laptop or a free cloud GPU.
 
-**Status:** Weeks 1 to 10 done. Weeks 11 to 13: code, plans and predictions committed; Colab runs pending. Week 4's pre-registered test run is pending.
+**Status:** Weeks 1 to 11 done. Weeks 12 and 13: code, plans and predictions committed; Colab runs pending. Week 4's pre-registered test run is pending.
 
 ![Week 3 accuracy by model size](results/figures/week3_accuracy_by_size.png)
 
@@ -20,7 +20,7 @@ Notebooks, code, raw results and notes from a 48-week applied AI engineering fel
 | 8 | Evaluation mindset | 45 cases (15 per system for Weeks 5 to 7), 6 runs each: prompts and RAG pass 12 to 14 of 15, the tool agent 0 to 1, failing on process even when its total is right. A 3B judge agrees with the checks (κ 0.77 to 0.91) but fails correct refusals | [notes](notes/week_8/README.md) |
 | 9 | Agent architectures | On a four-tool task, planning first did not help: at 7B, acting straight away solved 42 of 72, planning first 37, three sampled plans and a vote (Tree of Thoughts) 41; the 3B model sat at the floor (1 to 6). The traces show empty plans, a calculator without `min`, and planned runs repeating a failed call | [notes](notes/week_9/README.md) |
 | 10 | Context and memory | Under a 768-token history, a plain window recalls almost nothing (3 to 8%). At 7B a running summary (47%) and memory tools (35%) both beat it, short of full history (70%); memory tools work all or nothing, decided by whether the agent saves its first order | [notes](notes/week_10/README.md) |
-| 11 | Agent evaluation | Run pending: the Week 9 to 10 agent on 15 cases (typical, known failures, edge), 5 runs each, as it stands and with four fixes from the earlier failure reports; failure detectors on every trace | [notes](notes/week_11/README.md) |
+| 11 | Agent evaluation | Four fixes took the 7B agent from 52% to 68% of runs passed, on 15 cases run 5 times each, with 30% fewer tokens per pass. Letting it decline earned about half of the gain. The result clears its bar by one point and misses it under a fairer scoring rule. The commonest failure, making up a price instead of looking it up, was one no fix targeted | [notes](notes/week_11/README.md) |
 | 12 | Embeddings and vector search | Run pending: BM25 against four embedding models on two public test collections (SciFact and FiQA), then what approximate search costs, with a hand-written index and the Chroma vector database | [notes](notes/week_12/README.md) |
 | 13 | Hybrid search and reranking | Run pending: Week 12's search before and after adding word matching and a second stage that rereads the top 50 (a cross-encoder, or ColBERT) | [notes](notes/week_13/README.md) |
 

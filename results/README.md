@@ -14,6 +14,7 @@
 | [`week8/`](week8/) | One file per model: 45 cases × 6 runs with every output and check; `judge.jsonl`; `scorecard.json` (regression baseline) |
 | [`week9/`](week9/) | One file per model: 72 tasks × 3 architectures (react, plan, tot) with every message, tool call, plan, candidate plan and vote; `dev/` (12-task gate) |
 | [`week10/`](week10/) | One file per model: 20 sessions × 4 context strategies with every message, order, recall, summary and note |
+| [`week11/`](week11/) | One file: 15 cases × 2 scaffolds × 5 runs with every message, tool call and failure signal; `hand_read.json`, the cause of each failed run |
 
 ## Agent run format (JSONL, one episode per line)
 
@@ -34,3 +35,7 @@
 ## Memory session format (`week10/*.jsonl`)
 
 `id` (`strategy|session`), `model`, `strategy`, `sid`, `split`, `orders` (k, gold, pred, status, turns, repairs, correct), `recalls` (kind, k, gold, pred, status, correct, target, consistent), `tokens_in`, `tokens_out`, `peak_in`, `seconds`, `dropped_units`, `summaries`, `notes`, `saves`, `searches`, `malformed`, `tool_errors`, `history`, `memory_version`, `budget`.
+
+## Agent evaluation format (`week11/*.jsonl`)
+
+`id` (`scaffold|case|run`), `model`, `scaffold`, `case`, `category`, `kind`, `run` (0 is greedy), `gold` (null when the right response is to decline), `pred`, `status`, `passed`, `consistent`, `target`, `mode` (first detector that fired), `signals`, `results` (one per request), `turns`, `tool_calls`, `malformed`, `summaries`, `tokens_in`, `tokens_out`, `peak_in`, `seconds`, `history`, `eval_version`, `budget`.
